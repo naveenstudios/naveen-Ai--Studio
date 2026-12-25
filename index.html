@@ -1,47 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Naveen AI Studio</title>
+<title>Naveen AI Studio V3</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#101010;color:white;
- font-family:Arial,sans-serif;text-align:center
+ font-family:Arial,sans-serif;text-align:center;
 }
 header{
  padding:28px 12px;
  background:linear-gradient(135deg,#171717,#453000);
- border-bottom:2px solid gold
+ border-bottom:2px solid gold;
 }
 h1{color:gold}
 .container{
  max-width:750px;margin:25px auto;padding:22px;
  background:#1c1c1c;border:1px solid #a18428;
- border-radius:15px
+ border-radius:15px;
 }
 label{
  display:block;text-align:left;color:gold;
- margin:17px 0 8px
+ margin:17px 0 8px;font-weight:bold;
 }
-select,textarea,input{
+select,textarea,input[type=text]{
  width:100%;padding:13px;border-radius:8px;
  background:#292929;color:white;
- border:1px solid #777;font-size:16px
+ border:1px solid #777;font-size:16px;
 }
 textarea{min-height:90px}
+.upload{
+ padding:18px;border:2px dashed gold;
+ border-radius:10px;background:#292929;
+}
+input[type=file]{width:100%;color:white}
+#preview{
+ display:none;max-width:220px;max-height:220px;
+ object-fit:contain;margin:15px auto;border-radius:10px;
+ border:2px solid gold;
+}
 button{
  padding:13px 20px;margin:10px 4px;
  border:0;border-radius:8px;
  background:gold;color:black;
- font-weight:bold;cursor:pointer
+ font-weight:bold;cursor:pointer;
 }
 .output{
  background:#292929;padding:15px;
  border-radius:9px;text-align:left;
  white-space:pre-wrap;line-height:1.6;
- margin:15px 0
+ margin:15px 0;overflow-wrap:anywhere;
 }
 .small{color:#bbb;font-size:13px}
 </style>
@@ -50,12 +60,12 @@ button{
 
 <header>
 <h1>👑 NAVEEN AI STUDIO</h1>
-<p>BEAR ANNA 3D VIDEO CREATOR</p>
-<p>Version 2.0 – Scene Generator</p>
+<p>🐻 BEAR ANNA 3D VIDEO CREATOR</p>
+<p>VERSION 3.0 – CHARACTER REFERENCE STUDIO</p>
 </header>
 
 <div class="container">
-<h2>🐻 Character Studio</h2>
+<h2>🎬 Character Studio</h2>
 
 <label>Select Character</label>
 <select id="character">
@@ -63,6 +73,14 @@ button{
 <option value="monkey">Monkey</option>
 <option value="ammulu">Ammulu</option>
 </select>
+
+<label>Upload Character Reference Image</label>
+<div class="upload">
+<p>🖼️ Select your character photo</p>
+<input type="file" id="reference" accept="image/*">
+<img id="preview" alt="Character Preview">
+<p class="small">Use the same reference image in your AI video tool.</p>
+</div>
 
 <label>Select Story Scene</label>
 <select id="scene">
@@ -72,13 +90,14 @@ button{
 <option>Village Walking</option>
 <option>Emotional Scene</option>
 <option>Action Scene</option>
+<option>Dance Scene</option>
 </select>
 
 <label>Telugu Dialogue</label>
 <textarea id="dialogue" placeholder="నీ తెలుగు డైలాగ్ ఇక్కడ రాయండి..."></textarea>
 
 <label>Location</label>
-<input id="location" value="Indian village">
+<input type="text" id="location" value="Indian village">
 
 <button onclick="generate()">Generate 3 Scenes ✨</button>
 
@@ -93,38 +112,67 @@ button{
 let allPrompts = [];
 
 const characters = {
- bear: "Same golden-brown anthropomorphic bear, slightly chubby mature body, black shirt, gold chain, sunglasses, gold ring and watch. Maintain identical face, fur, clothes and body proportions.",
- monkey: "Same cute expressive anthropomorphic monkey, red check shirt, sunglasses and crown T-shirt. Maintain identical face, fur and clothes.",
- ammulu: "Same beautiful female anthropomorphic bear, pink outfit, brown-pink leather jacket, blue jeans, pink shoes and gold heart necklace. Maintain identical face and outfit."
+ bear: "Golden-brown mature anthropomorphic bear, black shirt, gold chain, sunglasses, gold ring and watch.",
+ monkey: "Cute expressive anthropomorphic monkey, red check shirt, crown T-shirt and sunglasses.",
+ ammulu: "Female anthropomorphic bear, pink outfit, brown-pink leather jacket, blue jeans, pink shoes and gold heart necklace."
 };
 
-function generate(){
- const character = document.getElementById("character").value;
- const scene = document.getElementById("scene").value;
- const dialogue = document.getElementById("dialogue").value;
- const location = document.getElementById("location").value;
+document.getElementById("reference").addEventListener("change",function(){
+ const file=this.files[0];
+ const preview=document.getElementById("preview");
 
- if(!dialogue.trim()){
-   alert("Please enter Telugu dialogue!");
+ if(file){
+  if(!file.type.startsWith("image/")){
+   alert("Please select an image file.");
+   this.value="";
    return;
+  }
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+ }
+});
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function generate(){
+ const character=document.getElementById("character").value;
+ const scene=document.getElementById("scene").value;
+ const dialogue=document.getElementById("dialogue").value.trim();
+ const location=document.getElementById("location").value.trim();
+ const hasImage=document.getElementById("reference").files.length>0;
+
+ if(!dialogue){
+  alert("Please enter Telugu dialogue!");
+  return;
  }
 
- allPrompts = [];
+ allPrompts=[];
 
- const actions = [
-   "The character makes a cinematic hero entry with confident slow motion walking.",
-   "The character stops, looks at the camera and delivers the Telugu dialogue with expressive facial animation.",
-   "The character finishes the scene with a powerful cinematic pose and dramatic camera movement."
+ const actions=[
+  "The character makes a powerful cinematic entry with confident slow motion walking.",
+  "The character stops, looks at the camera and delivers the Telugu dialogue with expressive facial animation.",
+  "The character finishes with a powerful pose and dramatic camera movement."
  ];
 
  actions.forEach((action,index)=>{
-   const prompt = `
-CINEMATIC 3D ANIMATED VIDEO
-PROJECT: NAVEEN AI STUDIO
-CHARACTER: ${characters[character]}
+  const prompt=`
+NAVEEN AI STUDIO - SCENE ${index+1}
 
-SCENE: ${scene}
-LOCATION: ${location}
+CREATE A HIGH QUALITY CINEMATIC 3D ANIMATED VIDEO.
+
+CHARACTER:
+${characters[character]}
+
+SCENE:
+${scene}
+
+LOCATION:
+${location || "Indian village"}
 
 ACTION:
 ${action}
@@ -132,23 +180,26 @@ ${action}
 TELUGU DIALOGUE:
 "${dialogue}"
 
-VISUAL STYLE:
-High quality detailed 3D animation,
-realistic fur texture, expressive eyes,
-natural body movement, cinematic lighting,
-professional camera angles, smooth animation.
+CHARACTER CONSISTENCY INSTRUCTIONS:
+${hasImage ?
+"Use the uploaded character reference image as the primary visual reference. Match the same face, fur, colors, body proportions and clothing. Do not redesign the character." :
+"Maintain the exact character description throughout all scenes. Do not change face, fur, clothing or body proportions."}
 
-IMPORTANT:
-Keep exactly the same character identity,
-face, fur color, clothes and body proportions.
-Vertical 9:16 format.
+VIDEO STYLE:
+Professional cinematic 3D animation,
+detailed fur texture, expressive eyes,
+natural body movements, realistic lighting,
+smooth camera movement, professional camera angles.
+
+FORMAT:
+Vertical 9:16, high quality video.
 Scene ${index+1} of 3.
+Keep visual continuity with the other scenes.
 `;
-
-   allPrompts.push(prompt);
+  allPrompts.push(prompt);
  });
 
- document.getElementById("output").innerHTML =
+ document.getElementById("output").innerHTML=
  allPrompts.map((p,i)=>
  `<h3 style="color:gold">🎬 Scene ${i+1}</h3>
  <div class="output">${escapeHTML(p)}</div>
@@ -156,25 +207,20 @@ Scene ${index+1} of 3.
  ).join("");
 }
 
-function escapeHTML(text){
- return text.replace(/[&<>"']/g, c => ({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- }[c]));
-}
-
 function copyScene(index){
  navigator.clipboard.writeText(allPrompts[index])
- .then(()=>alert("Scene copied!"));
+ .then(()=>alert("Scene copied successfully!"))
+ .catch(()=>alert("Please copy the text manually."));
 }
 
 function copyAll(){
  if(!allPrompts.length){
-   alert("Generate scenes first!");
-   return;
+  alert("Generate scenes first!");
+  return;
  }
  navigator.clipboard.writeText(allPrompts.join("\n\n"))
- .then(()=>alert("All 3 scenes copied!"));
+ .then(()=>alert("All prompts copied!"))
+ .catch(()=>alert("Please copy manually."));
 }
 </script>
 </body>
