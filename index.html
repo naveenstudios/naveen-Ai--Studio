@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naveen AI Studio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101010;
+  color: white;
+  text-align: center;
+}
+header {
+  padding: 30px 15px;
+  background: linear-gradient(135deg,#171717,#382800);
+  border-bottom: 2px solid gold;
+}
+h1 {
+  color: gold;
+  font-size: 32px;
+}
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 25px;
+  background: #1c1c1c;
+  border: 1px solid #806515;
+  border-radius: 15px;
+}
+label {
+  display: block;
+  text-align: left;
+  margin: 18px 0 8px;
+  color: gold;
+}
+select, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #777;
+  background: #292929;
+  color: white;
+  font-size: 16px;
+}
+textarea {
+  min-height: 100px;
+}
+button {
+  margin-top: 20px;
+  padding: 14px 25px;
+  background: gold;
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#result {
+  margin-top: 22px;
+  padding: 15px;
+  background: #292929;
+  border-radius: 8px;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+footer {
+  padding: 25px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>👑 NAVEEN AI STUDIO</h1>
+<p>Welcome to Bear Anna 3D Video Creator</p>
+</header>
+
+<div class="container">
+
+<h2>🐻 BEAR ANNA AI</h2>
+<p>Create Your Own 3D Video Prompts</p>
+
+<label>Select Character</label>
+<select id="character">
+<option>Bear Anna</option>
+<option>Monkey</option>
+<option>Ammulu</option>
+</select>
+
+<label>Select Scene</label>
+<select id="scene">
+<option>Mass Entry</option>
+<option>Comedy Scene</option>
+<option>Love Scene</option>
+<option>Action Scene</option>
+<option>Village Walking Scene</option>
+</select>
+
+<label>Enter Telugu Dialogue</label>
+<textarea id="dialogue" placeholder="ఇక్కడ నీ డైలాగ్ రాయండి..."></textarea>
+
+<button onclick="generate()">Generate Prompt ✨</button>
+
+<div id="result">Your AI Video Prompt will appear here...</div>
+
+<button onclick="copyPrompt()">Copy Prompt</button>
+
+</div>
+
+<footer>
+Naveen AI Studio © 2026
+</footer>
+
+<script>
+function generate() {
+  const character = document.getElementById("character").value;
+  const scene = document.getElementById("scene").value;
+  const dialogue = document.getElementById("dialogue").value;
+
+  const prompt =
+`Create a high-quality cinematic 3D animated video.
+
+Character: ${character}
+Scene: ${scene}
+Dialogue: ${dialogue}
+
+Maintain consistent character appearance.
+Realistic 3D animation, expressive face,
+cinematic lighting, smooth movements,
+professional camera angles, vertical 9:16 format.`;
+
+  document.getElementById("result").innerText = prompt;
+}
+
+function copyPrompt() {
+  const text = document.getElementById("result").innerText;
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Prompt Copied Successfully!"))
+    .catch(() => alert("Please select and copy the prompt."));
+}
+</script>
+
+</body>
+</html>
